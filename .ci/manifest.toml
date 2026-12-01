@@ -202,12 +202,14 @@ compiler-inputs = ["cxx-compiler", "rust-compiler"]
 allow-stale-deps = true
 
 [matrix.rust-publish]
+ci = false
 packages = ["gribjump-crates"]
 publishes = false
 
 [[matrix.rust-publish.include]]
 job-script = "./.ci/runner/rust-publish.sh.j2"
-runs-on = "arc-runner-very-large"
+# runs-on = "arc-runner-very-large"
+runs-on = "ubuntu-latest"
 cxx-compiler = "g++-13"
 c-compiler = "gcc-13"
 rust-compiler = "rust-1.90"
@@ -240,7 +242,7 @@ repo = "ecmwf/fdb"
 package = "fdb"
 ref = "develop"
 compiler-inputs = ["cxx-compiler"]
-crates = ["fdb", "fdb-sys"]
+crates = ["ecmwf-fdb", "ecmwf-fdb-sys"]
 
 [matrix.rust]
 packages = ["gribjump-rust"]
@@ -248,7 +250,8 @@ publishes = false
 
 [matrix.rust.defaults]
 job-script = "./.ci/runner/rust.sh.j2"
-runs-on = "arc-runner-normal"
+# runs-on = "arc-runner-normal"
+runs-on = "ubuntu-latest"
 build-type = "RelWithDebInfo"
 cxx-compiler = "g++-13"
 c-compiler = "gcc-13"
