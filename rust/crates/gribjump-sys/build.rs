@@ -22,7 +22,8 @@ fn main() {
     println!("cargo:rerun-if-changed=cpp/ExtractionIteratorHandle.cc");
     println!("cargo:rerun-if-changed=cpp/ExtractionResultHandle.h");
     println!("cargo:rerun-if-changed=cpp/ExtractionResultHandle.cc");
-    println!("cargo:rerun-if-env-changed=GRIBJUMP_DIR");
+    println!("cargo:rerun-if-env-changed=gribjump_DIR");
+    println!("cargo:rerun-if-env-changed=gribjump_ROOT");
     println!("cargo:rerun-if-env-changed=CMAKE_PREFIX_PATH");
     println!("cargo:rerun-if-env-changed=DOCS_RS");
 
@@ -75,8 +76,7 @@ fn build_system() {
         .expect("DEP_FDB_SYS_INCLUDE not set - fdb-sys must be a dependency");
 
     // Minimum supported system version; the crate version tracks the vendored release.
-    let (root, gribjump_include, lib_dir) =
-        bindman_utils::cmake_find_package("gribjump", "0.11.0", Some("GRIBJUMP_DIR"));
+    let (root, gribjump_include, lib_dir) = bindman_utils::cmake_find_package("gribjump", "0.11.0");
 
     println!("cargo:rustc-link-search=native={}", lib_dir.display());
     println!("cargo:rustc-link-lib=dylib=gribjump");
