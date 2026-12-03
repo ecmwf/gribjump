@@ -22,7 +22,8 @@ fn main() {
     println!("cargo:rerun-if-changed=cpp/ExtractionIteratorHandle.cc");
     println!("cargo:rerun-if-changed=cpp/ExtractionResultHandle.h");
     println!("cargo:rerun-if-changed=cpp/ExtractionResultHandle.cc");
-    println!("cargo:rerun-if-env-changed=GRIBJUMP_DIR");
+    println!("cargo:rerun-if-env-changed=gribjump_DIR");
+    println!("cargo:rerun-if-env-changed=gribjump_ROOT");
     println!("cargo:rerun-if-env-changed=CMAKE_PREFIX_PATH");
     println!("cargo:rerun-if-env-changed=DOCS_RS");
 
@@ -75,8 +76,7 @@ fn build_system() {
         .expect("DEP_FDB_SYS_INCLUDE not set - fdb-sys must be a dependency");
 
     // Minimum supported system version; the crate version tracks the vendored release.
-    let (root, gribjump_include, lib_dir) =
-        bindman_utils::cmake_find_package("gribjump", "0.11.0", Some("GRIBJUMP_DIR"));
+    let (root, gribjump_include, lib_dir) = bindman_utils::cmake_find_package("gribjump", "0.11.0");
 
     println!("cargo:rustc-link-search=native={}", lib_dir.display());
     println!("cargo:rustc-link-lib=dylib=gribjump");
@@ -102,10 +102,27 @@ fn build_system() {
         .flag_if_supported("-std=c++17")
         .compile("gribjump_sys_bridge");
 
-    // Link to eckit (bridge uses its symbols)
+    // The bridge code directly uses eckit and metkit symbols
+    let metkit_root = env::var("DEP_METKIT_SYS_ROOT")
+        .expect("DEP_METKIT_SYS_ROOT not set - metkit-sys must be a dependency");
     println!("cargo:rustc-link-search=native={eckit_root}/lib");
     println!("cargo:rustc-link-lib=dylib=eckit");
+    println!("cargo:rustc-link-search=native={metkit_root}/lib");
+    println!("cargo:rustc-link-lib=dylib=metkit");
     bindman_utils::link_cpp_stdlib();
+
+    let eccodes_root = env::var("DEP_ECCODES_SYS_ROOT")
+        .expect("DEP_ECCODES_SYS_ROOT not set - eccodes-sys must be a dependency");
+    let fdb5_lib = env::var("DEP_FDB_SYS_SYSTEM_FDB5_LIB").expect(
+        "DEP_FDB_SYS_SYSTEM_FDB5_LIB not set - fdb-sys must be built with --features system",
+    );
+
+    // Rpaths for this crate's own test binaries; consumers emit their own.
+    println!("cargo:rustc-link-arg=-Wl,-rpath,{}", lib_dir.display());
+    println!("cargo:rustc-link-arg=-Wl,-rpath,{eckit_root}/lib");
+    println!("cargo:rustc-link-arg=-Wl,-rpath,{metkit_root}/lib");
+    println!("cargo:rustc-link-arg=-Wl,-rpath,{eccodes_root}/lib");
+    println!("cargo:rustc-link-arg=-Wl,-rpath,{fdb5_lib}");
 
     // Re-publish each dependency's install lib dir so the downstream
     // `gribjump` crate's build script can emit matching absolute rpath
@@ -115,13 +132,6 @@ fn build_system() {
     // The fdb5 entry is forwarded from `fdb-sys` (which does the same
     // re-publishing trick) so gribjump's binaries pick up every rpath
     // they need, not just the ones gribjump-sys knows about directly.
-    let metkit_root = env::var("DEP_METKIT_SYS_ROOT")
-        .expect("DEP_METKIT_SYS_ROOT not set - metkit-sys must be a dependency");
-    let eccodes_root = env::var("DEP_ECCODES_SYS_ROOT")
-        .expect("DEP_ECCODES_SYS_ROOT not set - eccodes-sys must be a dependency");
-    let fdb5_lib = env::var("DEP_FDB_SYS_SYSTEM_FDB5_LIB").expect(
-        "DEP_FDB_SYS_SYSTEM_FDB5_LIB not set - fdb-sys must be built with --features system",
-    );
     println!("cargo:system_gribjump_lib={}", lib_dir.display());
     println!("cargo:system_eckit_lib={eckit_root}/lib");
     println!("cargo:system_metkit_lib={metkit_root}/lib");
