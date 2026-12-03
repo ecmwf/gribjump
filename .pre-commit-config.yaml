@@ -12,7 +12,7 @@ repos:
       - id: check-merge-conflict
 
   - repo: https://github.com/ecmwf/ci-infrastructure
-    rev: 843d851a800b2f530617eb17659ce5950fd97b56
+    rev: 2255f0b9b6fee6cb12c49178b1552cce8061b1ef
     hooks:
       - id: check-ci-approval
       - id: check-ci-result
