@@ -24,7 +24,8 @@ crate rather than on `gribjump-sys` directly.
 
 ## Environment variables
 
-- `GRIBJUMP_DIR` - Location of a system GribJump install (`system` builds).
+- `gribjump_DIR` or `gribjump_ROOT` - Location of a system GribJump install
+  (`system` builds); the usual CMake `find_package` variables.
 - `CMAKE_PREFIX_PATH` - Additional CMake search paths.
 - `DOCS_RS` - When set, the build script becomes a no-op (for docs.rs).
 
