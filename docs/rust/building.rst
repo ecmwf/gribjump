@@ -14,8 +14,8 @@ crate versions. When the crate comes from a checkout of the gribjump
 repository, as a path or git dependency, the C++ sources of that checkout
 are compiled instead.
 
-To link an installed GribJump, 0.11.0 or later, switch the crates to the
-``system`` feature and point CMake at the installations with
+To link an installed GribJump, switch the crates to the ``system`` feature
+and point CMake at the installations with
 ``GRIBJUMP_DIR``, ``FDB_DIR``, ``METKIT_DIR`` and ``ECKIT_DIR`` or
 ``CMAKE_PREFIX_PATH``:
 
@@ -27,7 +27,8 @@ To link an installed GribJump, 0.11.0 or later, switch the crates to the
 
 Use ``system`` when the program must share one installation with other
 software, for example on the HPC or in a bundle build and ``vendored`` for a
-self-contained build.
+self-contained build. The build script accepts an installed GribJump of
+0.11.0 or later.
 
 The shared libraries of a vendored build are found at run time through
 rpath entries on the binary. An application adds them from its build

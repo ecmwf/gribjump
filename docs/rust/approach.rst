@@ -35,11 +35,14 @@ built on first access and cached inside the result, which is why
 Handle
 ------
 
-``GribJump`` is one shared handle; ``extract`` returns after every
-requested field has been read, so iterating the result does no I/O and
-holds no lock. The first ``GribJump`` created in a process fixes the
-process-wide settings, thread counts among them, from the environment and
-the configuration file.
+``GribJump::new`` creates an independent handle to the library and
+``clone`` shares one: the clones hold the same C++ object behind a mutex and
+their calls take turns on it, which is how threads share a handle
+(:ref:`rust/usage:Threads`). Settings read from the environment and the
+configuration file, thread counts among them, are fixed by the first handle
+created in the process and apply to every handle after it. ``extract``
+returns after every requested field has been read, so iterating the result
+does no I/O and holds no lock.
 
 Calls block the calling thread for the time the C++ library spends on I/O.
 In an async program, run them on a blocking thread, for example with
@@ -48,9 +51,14 @@ In an async program, run them on a blocking thread, for example with
 Requests
 --------
 
-``ExtractionRequest``, ``PathExtractionRequest`` and ``FileExtraction`` are
-plain structs, to clone and reuse. ``Range`` is start-inclusive,
-end-exclusive, like ``std::ops::Range``, from which it converts.
+An ``ExtractionRequest``, for ``extract``, names one field in an FDB by
+MARS request and lists the ranges of grid point indices to read from it. A
+``PathExtractionRequest``, for ``extract_from_paths``, does the same for one
+message named by file path and byte offset. A ``FileExtraction``, for
+``extract_from_file``, lists the messages of one file by offset, each with
+its own ranges. All three are plain structs, to clone and reuse. ``Range``
+is start-inclusive, end-exclusive, like ``std::ops::Range``, from which it
+converts.
 
 An FDB or path request carries the grid hash of the field, the
 ``md5GridSection`` key of its GRIB message. GribJump refuses a field on

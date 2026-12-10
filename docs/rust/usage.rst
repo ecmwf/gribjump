@@ -55,8 +55,7 @@ and extracts the same ranges from every field it matches:
    :end-before: // [end mars]
    :dedent:
 
-To keep values after the result is gone or to move them to another thread,
-copy them out:
+To keep values after the result is gone, copy them out:
 
 .. literalinclude:: ../../rust/crates/gribjump/examples/extract.rs
    :language: rust
@@ -92,9 +91,9 @@ Scanning
 Extraction from an FDB is fast only where a GribJump index exists next to
 the data, written by the FDB plugin at archive time or built afterwards by
 scanning. ``scan_requests`` scans the fields an FDB request matches, or
-with its flag set the whole files holding them; ``scan_paths`` scans GRIB
-files. Both write a ``.gribjump`` file next to each ``.data`` or GRIB file
-and return the number of messages scanned. ``axes`` lists the values
+with ``by_files`` set the whole files holding them; ``scan_paths`` scans
+GRIB files. Both write a ``.gribjump`` file next to each ``.data`` or GRIB
+file and return the number of messages scanned. ``axes`` lists the values
 present for each key of the fields a request matches, down to the index
 depth given:
 
@@ -122,7 +121,8 @@ same handle:
 Errors
 ------
 
-An empty range is ``InvalidArgument``. Everything the library rejects comes
+``Range::new`` rejects an empty range with ``InvalidArgument``. Everything
+the library rejects comes
 back as ``Error::Eckit``; a grid hash that does not match arrives as
 ``eckit::Error::SeriousBug``:
 

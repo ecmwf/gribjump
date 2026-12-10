@@ -5,15 +5,22 @@ Rust Interface
 
 :Version: |version|
 
-The Rust interface lives in the ``rust/`` directory of the gribjump
-repository and calls the same GribJump library as the ``gribjump-*`` tools
-and :ref:`pygribjump <PyGribJump_Introduction>`. This chapter is for
-developers writing applications against the crates.
+GribJump reads parts of GRIB fields without decoding whole messages: given
+the indices of grid points in a field's data array, it returns the values
+at those points from fields in GRIB files or in an FDB, ECMWF's store of
+meteorological fields. The Rust interface lives in the ``rust/`` directory
+of the gribjump repository and calls the same GribJump library as the
+``gribjump-*`` tools and :ref:`pygribjump <PyGribJump_Introduction>`. This
+chapter is for developers writing applications against the crates.
 
 ``gribjump`` is the crate applications depend on; it gives the C++ library a
 Rust API, with extraction requests as plain structs, results read in place
 from the library's memory and a handle that threads share. ``gribjump-sys``
 builds or links the C++ library underneath it.
+
+The crate version is the version of the GribJump release it builds: from
+crates.io, a vendored build downloads that release. A build against an
+installed GribJump accepts 0.11.0 or later.
 
 .. note::
 
@@ -64,11 +71,10 @@ Add the crates:
 
    cargo add gribjump eckit
 
-The crate version is the version of the GribJump release it wraps. ``eckit``
-provides ``eckit::init``. :doc:`building` lists the requirements and the
-alternative of linking installed libraries.
+``eckit`` provides ``eckit::init``. :doc:`building` lists the requirements
+and the alternative of linking installed libraries.
 
-The program extracts two ranges of grid points from the first message of a
+This example extracts two ranges of grid points from the first message of a
 GRIB file, the three-field fixture of the crate's tests:
 
 .. literalinclude:: ../../rust/crates/gribjump/examples/quickstart.rs
