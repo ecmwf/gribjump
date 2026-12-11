@@ -268,3 +268,7 @@ ref = "develop"
 [[trigger-downstream]]
 repo = "ecmwf/polytope"
 ref = "develop"
+
+[[trigger-downstream]]
+repo = "ecmwf/mars-server-bundle"
+ref = "develop"
