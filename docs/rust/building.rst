@@ -15,15 +15,18 @@ repository, as a path or git dependency, the C++ sources of that checkout
 are compiled instead.
 
 To link an installed GribJump, switch the crates to the ``system`` feature
-and point CMake at the installations with
-``GRIBJUMP_DIR``, ``FDB_DIR``, ``METKIT_DIR`` and ``ECKIT_DIR`` or
-``CMAKE_PREFIX_PATH``:
+and point CMake at the installations: ``CMAKE_PREFIX_PATH`` with the
+colon-separated install prefixes or ``gribjump_DIR``, ``fdb5_DIR``,
+``metkit_DIR`` and ``eckit_DIR`` with one prefix each. The names follow the
+spelling of the CMake package, ``fdb5`` for the FDB, so the uppercase
+``GRIBJUMP_DIR`` that `findlibs <https://github.com/ecmwf/findlibs>`_
+reads is not picked up.
 
 .. code-block:: bash
 
    cargo add gribjump --no-default-features --features system
    cargo add eckit --no-default-features --features system
-   GRIBJUMP_DIR=/path/to/gribjump/install cargo build
+   CMAKE_PREFIX_PATH=/opt/gribjump:/opt/fdb:/opt/metkit:/opt/eckit cargo build
 
 Use ``system`` when the program must share one installation with other
 software, for example on the HPC or in a bundle build and ``vendored`` for a
